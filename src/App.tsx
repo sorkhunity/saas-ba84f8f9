@@ -926,7 +926,7 @@ function PricingView({ subscription, setSubscription, showToast }: { subscriptio
         <span className="rounded-full bg-[#38BDF8]/20 px-3.5 py-1 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30">
           تعرفه‌های اختصاصی ریحانه و کروران
         </span>
-        <h2 className="text-3xl font-black text-white">سرمایه‌گذاری برای رشد میلیونی پیج</h2>
+        <h2 className="text-3xl font-black text-white">پروفایل من</h2>
         <p className="text-sm text-slate-300">پلن مناسب خود را انتخاب کنید و از امکانات هوش مصنوعی محتواچی بدون محدودیت لذت ببرید.</p>
       </div>
 
