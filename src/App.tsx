@@ -1,528 +1,658 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  Sparkles, Video, Calendar as CalendarIcon, Layers, CreditCard, 
-  TrendingUp, Users, Eye, CheckCircle2, Bookmark, BookmarkCheck, 
-  Play, Plus, ArrowUpRight, Clock, Star, ShieldCheck, Zap, 
-  Copy, Check, RefreshCw, FileText, Smartphone, Instagram, Send,
-  AlertCircle, ChevronLeft, Search, HelpCircle, UserCheck
+  Sparkles, Video, FileText, Layout, TrendingUp, Crown, Settings, 
+  Search, Plus, CheckCircle2, Clock, Play, Instagram, Share2, 
+  Bookmark, BookmarkCheck, Heart, Eye, ArrowUpRight, ChevronLeft,
+  Menu, X, AlertCircle, RefreshCw, Layers, Check, HelpCircle
 } from 'lucide-react';
+import { 
+  VIDEO_STATUS_LABELS, VIDEO_PLATFORM_LABELS, IDEA_CATEGORY_LABELS, 
+  STORY_TYPE_LABELS, STORY_STATUS_LABELS, SUBSCRIPTION_STATUS_LABELS,
+  VideoItem, IdeaItem, StoryItem, SubscriptionInfo, AnalyticsStats
+} from './types';
 import { initialVideos, initialIdeas, initialStories, initialSubscription, initialStats } from './data/initialData';
-import { VideoItem, IdeaItem, StoryItem, SubscriptionInfo } from './types';
 import { ai } from './lib/ai';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'ideas' | 'editor' | 'stories' | 'calendar' | 'pricing'>('dashboard');
+  const [currentTab, setCurrentTab] = useState<'dashboard' | 'videos' | 'ideas' | 'stories' | 'pricing'>('dashboard');
   const [videos, setVideos] = useState<VideoItem[]>(initialVideos);
   const [ideas, setIdeas] = useState<IdeaItem[]>(initialIdeas);
   const [stories, setStories] = useState<StoryItem[]>(initialStories);
-  const [subscription, setSubscription] = useState<SubscriptionInfo>(initialSubscription);
+  const [subscription] = useState<SubscriptionInfo>(initialSubscription);
+  const [stats] = useState<AnalyticsStats>(initialStats);
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Helper for toasts
+  // URL Hash Navigation sync
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#/', '');
+      if (['dashboard', 'videos', 'ideas', 'stories', 'pricing'].includes(hash)) {
+        setCurrentTab(hash as any);
+      }
+    };
+
+    if (!window.location.hash) {
+      window.location.hash = '#/dashboard';
+    } else {
+      handleHashChange();
+    }
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const navigateTo = (tab: string) => {
+    window.location.hash = `#/${tab}`;
+    setCurrentTab(tab as any);
+    setMobileMenuOpen(false);
+  };
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
   return (
-    <div className="min-h-screen bg-[#0F172A] text-slate-100 font-vazir selection:bg-[#38BDF8] selection:text-slate-950 flex flex-col justify-between" dir="rtl">
+    <div className="min-h-dvh bg-[#0F172A] text-slate-100 flex flex-col font-sans select-none" dir="rtl">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-3 rounded-2xl bg-slate-900 border border-[#38BDF8]/40 px-5 py-3.5 shadow-2xl text-white animate-bounce">
-          <CheckCircle2 className="h-5 w-5 text-[#38BDF8]" />
-          <span className="text-sm font-bold">{toastMessage}</span>
+        <div className="fixed top-5 start-1/2 -translate-x-1/2 z-50 bg-[#334155] border border-sky-400/30 text-slate-100 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-fade-in" role="status" aria-live="polite">
+          <CheckCircle2 className="w-5 h-5 text-[#38BDF8]" />
+          <span className="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Header & Navigation */}
-      <header className="sticky top-0 z-40 bg-[#0F172A]/90 backdrop-blur-md border-b border-slate-800">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#38BDF8] shadow-lg shadow-[#38BDF8]/20 text-slate-950 font-black text-xl">
-              م
+      {/* Top Header / App Shell */}
+      <header className="sticky top-0 z-40 bg-[#0F172A]/90 backdrop-blur-md border-b border-slate-800 px-4 lg:px-8 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button 
+            onClick={() => setMobileMenuOpen(true)}
+            className="lg:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            aria-label="باز کردن منو"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+          
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigateTo?.('dashboard')}>
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#38BDF8] to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+              <Sparkles className="w-5 h-5 text-slate-950" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-black tracking-tight text-white">محتواچی</span>
-                <span className="rounded-full bg-[#334155] border border-slate-700 px-2.5 py-0.5 text-[11px] font-bold text-[#38BDF8]">
-                  نسخه ۲۰۲۵ هوشمند
-                </span>
-              </div>
+              <h1 className="text-base font-black tracking-tight text-white flex items-center gap-1.5">
+                محتواچی
+                <span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/10 text-[#38BDF8] border border-sky-500/20 font-normal">هوش مصنوعی</span>
+              </h1>
+              <p className="text-xs text-slate-400">جعبه ابزار خلق محتوای شبکه‌های اجتماعی</p>
             </div>
-          </div>
-
-          {/* Desktop Nav Tabs */}
-          <nav className="hidden lg:flex items-center gap-1.5 rounded-2xl bg-[#334155]/60 border border-slate-700/80 p-1.5 shadow-inner">
-            {[
-              { id: 'dashboard', label: 'داشبورد رشد', icon: TrendingUp },
-              { id: 'ideas', label: 'ایده و سناریو', icon: Sparkles },
-              { id: 'editor', label: 'ادیتور خودکار', icon: Video },
-              { id: 'stories', label: 'استوری‌ساز', icon: Smartphone },
-              { id: 'calendar', label: 'تقویم و زمان‌بندی', icon: CalendarIcon },
-              { id: 'pricing', label: 'تعرفه پلن‌ها', icon: CreditCard },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all duration-200 ${
-                    isActive 
-                      ? 'bg-[#38BDF8] text-slate-950 shadow-md shadow-[#38BDF8]/30 font-extrabold' 
-                      : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Persona badge & quick CTA */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setActiveTab('pricing')}
-              className="hidden sm:flex items-center gap-2.5 rounded-2xl bg-[#334155] border border-slate-700 px-3.5 py-2 hover:border-[#38BDF8] transition-all text-right"
-            >
-              <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white font-black text-xs shadow">
-                ر
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white">پروفایل</p>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('pricing')}
-              className="flex items-center gap-2 rounded-2xl bg-[#38BDF8] px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-[#38BDF8]/20 hover:bg-sky-400 active:scale-95 transition-all"
-            >
-              <UserCheck className="h-4 w-4" />
-              <span>ورود و ثبت‌نام</span>
-            </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Bar */}
-        <div className="flex lg:hidden overflow-x-auto border-t border-slate-800 bg-[#0F172A] px-2 py-2 gap-2 scrollbar-none">
+        {/* Desktop Navigation */}
+        <nav className="hidden lg:flex items-center gap-1 bg-[#334155]/50 p-1.5 rounded-2xl border border-slate-700/50">
           {[
             { id: 'dashboard', label: 'داشبورد', icon: TrendingUp },
-            { id: 'ideas', label: 'ایده‌پرداز', icon: Sparkles },
-            { id: 'editor', label: 'ادیتور', icon: Video },
-            { id: 'stories', label: 'استوری', icon: Smartphone },
-            { id: 'calendar', label: 'تقویم', icon: CalendarIcon },
-            { id: 'pricing', label: 'تعرفه', icon: CreditCard },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
+            { id: 'videos', label: 'ادیت ویدیو', icon: Video },
+            { id: 'ideas', label: 'ایده و اسکریپت', icon: FileText },
+            { id: 'stories', label: 'استوری‌ساز', icon: Layout },
+            { id: 'pricing', label: 'اشتراک VIP', icon: Crown },
+          ].map(item => {
+            const Icon = item.icon;
+            const isActive = currentTab === item.id;
             return (
               <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
+                key={item.id}
+                onClick={() => navigateTo?.(item.id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                   isActive 
-                    ? 'bg-[#38BDF8] text-slate-950 font-black' 
-                    : 'bg-[#334155]/60 text-slate-300 border border-slate-700'
+                    ? 'bg-[#38BDF8] text-slate-950 font-bold shadow-md shadow-sky-500/20' 
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
+                <Icon className={`w-4 h-4 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
+                {item.label}
               </button>
             );
           })}
+        </nav>
+
+        {/* Right Actions */}
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={() => navigateTo?.('pricing')}
+            className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-500/30 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-amber-500/30 transition-all"
+          >
+            <Crown className="w-4 h-4 text-amber-400" />
+            <span>اشتراک طلایی</span>
+          </button>
+
+          <div className="w-9 h-9 rounded-full bg-[#334155] border border-slate-700 flex items-center justify-center text-sm font-bold text-white shadow-inner">
+            م‌چ
+          </div>
         </div>
       </header>
 
+      {/* Mobile Sidebar Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true">
+          <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
+          <div className="relative w-80 bg-[#0F172A] border-e border-slate-800 h-full p-6 flex flex-col justify-between shadow-2xl ms-auto z-10 animate-slide-start">
+            <div>
+              <div className="flex items-center justify-between pb-6 border-b border-slate-800">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#38BDF8] flex items-center justify-center text-slate-950 font-black">
+                    م
+                  </div>
+                  <span className="font-bold text-lg text-white">محتواچی</span>
+                </div>
+                <button 
+                  onClick={() => setMobileMenuOpen(false)} 
+                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                  aria-label="بستن منو"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-2">
+                {[
+                  { id: 'dashboard', label: 'داشبورد اصلی', icon: TrendingUp },
+                  { id: 'videos', label: 'ادیتور هوشمند ویدیو', icon: Video },
+                  { id: 'ideas', label: 'ایده‌پرداز و اسکریپت‌ساز', icon: FileText },
+                  { id: 'stories', label: 'استوری‌ساز دسته‌ای', icon: Layout },
+                  { id: 'pricing', label: 'خرید اشتراک VIP', icon: Crown },
+                ].map(item => {
+                  const Icon = item.icon;
+                  const isActive = currentTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => navigateTo?.(item.id)}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                        isActive 
+                          ? 'bg-[#38BDF8] text-slate-950 font-bold' 
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      <Icon className="w-5 h-5" />
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-[#334155]/40 border border-slate-700/60 p-4 rounded-2xl text-center">
+              <p className="text-xs text-slate-300 mb-2">نسخه حرفه‌ای محتواچی فعال است</p>
+              <button 
+                onClick={() => navigateTo?.('pricing')}
+                className="w-full py-2 bg-[#38BDF8] text-slate-950 rounded-xl text-xs font-bold shadow-md hover:bg-sky-400 transition-colors"
+              >
+                ارتقای حساب
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Content Area */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-        {activeTab === 'dashboard' && (
-          <DashboardView 
-            videos={videos} 
-            stats={initialStats} 
-            onNavigate={(tab: any) => setActiveTab(tab)}
-            showToast={showToast}
-          />
-        )}
-        {activeTab === 'ideas' && (
-          <IdeasView 
-            ideas={ideas} 
-            setIdeas={setIdeas} 
-            showToast={showToast} 
-          />
-        )}
-        {activeTab === 'editor' && (
-          <EditorView 
-            videos={videos} 
-            setVideos={setVideos} 
-            showToast={showToast} 
-          />
-        )}
-        {activeTab === 'stories' && (
-          <StoriesView 
-            stories={stories} 
-            setStories={setStories} 
-            showToast={showToast} 
-          />
-        )}
-        {activeTab === 'calendar' && (
-          <CalendarView 
-            videos={videos} 
-            showToast={showToast} 
-          />
-        )}
-        {activeTab === 'pricing' && (
-          <PricingView 
-            subscription={subscription} 
-            setSubscription={setSubscription} 
-            showToast={showToast} 
-          />
-        )}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8">
+        {currentTab === 'dashboard' && <DashboardTab navigateTo={navigateTo} stats={stats} videos={videos} ideas={ideas} />}
+        {currentTab === 'videos' && <VideosTab videos={videos} setVideos={setVideos} showToast={showToast} />}
+        {currentTab === 'ideas' && <IdeasTab ideas={ideas} setIdeas={setIdeas} showToast={showToast} />}
+        {currentTab === 'stories' && <StoriesTab stories={stories} setStories={setStories} showToast={showToast} />}
+        {currentTab === 'pricing' && <PricingTab subscription={subscription} showToast={showToast} />}
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800 bg-[#0F172A] py-8 text-center text-xs text-slate-400">
-        <div className="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-white">محتواچی</span>
-            <span>— دستیار هوشمند رشد اینستاگرام و تیک‌تاک ریحانه</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <button onClick={() => setActiveTab('pricing')} className="hover:text-[#38BDF8] transition-colors">پلن‌های اشتراک</button>
-            <button onClick={() => setActiveTab('ideas')} className="hover:text-[#38BDF8] transition-colors">تولید ایده هوشمند</button>
-            <button onClick={() => setActiveTab('editor')} className="hover:text-[#38BDF8] transition-colors">ادیتور خودکار</button>
-          </div>
-          <p className="text-[11px] text-slate-400">تمامی حقوق برای محتواچی محفوظ است © ۱۴۰۳</p>
-        </div>
+      <footer className="border-t border-slate-800 bg-[#0F172A] py-6 px-4 text-center text-xs text-slate-400">
+        <p>© ۱۴۰۴ محتواچی. تمامی حقوق محفوظ است. سامانه هوش مصنوعی تولید محتوای شبکه‌های اجتماعی.</p>
       </footer>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// 1. Dashboard View
-// ---------------------------------------------------------------------------
-function DashboardView({ videos = [], stats = {}, onNavigate, showToast }: { videos: VideoItem[]; stats: any; onNavigate: (t: any) => void; showToast: (m: string) => void }) {
+function DashboardTab({ navigateTo, stats = {}, videos = [], ideas = [] }: { navigateTo: (tab: string) => any, stats: AnalyticsStats, videos: VideoItem[], ideas: IdeaItem[] }) {
   return (
-    <div className="space-y-8 animate-fadeIn">
-      <h1 className="sr-only">داشبورد رشد محتواچی</h1>
-      {/* Hero Banner with Image */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#334155] to-slate-950 border border-slate-700/80 p-6 sm:p-10 shadow-2xl">
-        <div className="absolute -left-10 -bottom-10 h-64 w-64 rounded-full bg-[#38BDF8]/10 blur-3xl pointer-events-none" />
-        <div className="relative z-10 grid gap-8 md:grid-cols-12 items-center">
-          <div className="md:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8]/20 px-3.5 py-1 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30">
-              <Zap className="h-3.5 w-3.5" />
-              <span>دستیار هوشمند فعال برای ریحانه</span>
+    <div className="space-y-8 animate-fade-in">
+      {/* Hero Banner */}
+      <div className="relative rounded-3xl overflow-hidden border border-slate-700 bg-gradient-to-r from-[#334155] to-slate-900 p-6 lg:p-10 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="absolute inset-0 opacity-15 bg-cover bg-center pointer-events-none" style={{ backgroundImage: `url('/__l5e/assets-v1/223c68d9-64db-4c3c-a572-34b853d2ec54/prototype-commerce.jpg')` }} />
+        
+        <div className="relative z-10 max-w-xl space-y-4 text-start">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-[#38BDF8] text-xs font-bold">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>قدرت گرفته از هوش مصنوعی پیشرفته</span>
+          </div>
+          <h2 className="text-2xl lg:text-4xl font-black text-white leading-tight">
+            محتوای وایرال خود را در چند ثانیه بسازید
+          </h2>
+          <p className="text-slate-300 text-sm lg:text-base leading-relaxed">
+            با محتواچی، ایده‌های جذاب پیدا کنید، اسکریپت هوشمند بنویسید و ویدیوهای خود را بدون واترمارک برای اینستاگرام و تیک‌تاک ادیت کنید.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button 
+              onClick={() => navigateTo?.('ideas')}
+              className="bg-[#38BDF8] hover:bg-sky-400 text-slate-950 font-bold px-6 py-3 rounded-xl shadow-lg shadow-sky-500/20 transition-all flex items-center gap-2 text-sm"
+            >
+              <Plus className="w-4 h-4" />
+              <span>ساخت ایده و اسکریپت جدید</span>
+            </button>
+            <button 
+              onClick={() => navigateTo?.('videos')}
+              className="bg-slate-800/80 hover:bg-slate-700 text-white font-medium px-6 py-3 rounded-xl border border-slate-700 transition-all flex items-center gap-2 text-sm"
+            >
+              <Video className="w-4 h-4 text-[#38BDF8]" />
+              <span>ادیتور ویدیو</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="relative z-10 w-full lg:w-80 bg-[#0F172A]/90 backdrop-blur-md p-5 rounded-2xl border border-slate-700/80 shadow-2xl space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-300">وضعیت رشد کانال</span>
+            <span className="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">{stats.followerGrowth}</span>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs text-slate-300">
+              <span>نرخ تعامل کل</span>
+              <span className="font-bold text-white">{stats.engagementRate}</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-              رشد پیج اینستاگرام و تیک‌تاک، <br />
-              <span className="text-[#38BDF8]">بدون دردسر و تلف کردن وقت!</span>
-            </h2>
-            <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
-              کمبود وقت برای ادیت و استوری داری؟ محتواچی ویدیوهای خامت رو در چند ثانیه به ریلزهای پربازدید تبدیل می‌کنه و سناریوهای وایرال آماده می‌کنه.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                onClick={() => onNavigate?.('editor')}
-                className="flex items-center gap-2 rounded-2xl bg-[#38BDF8] px-6 py-3 text-sm font-black text-slate-950 shadow-lg shadow-[#38BDF8]/25 hover:bg-sky-400 transition-all"
-              >
-                <Video className="h-4 w-4" />
-                <span>شروع ادیت خودکار ویدیو</span>
-              </button>
-              <button
-                onClick={() => onNavigate?.('ideas')}
-                className="flex items-center gap-2 rounded-2xl bg-[#334155] border border-slate-600 px-6 py-3 text-sm font-bold text-white hover:bg-slate-700 transition-all"
-              >
-                <Sparkles className="h-4 w-4 text-[#38BDF8]" />
-                <span>دریافت ایده‌های روز</span>
-              </button>
+            <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div className="bg-[#38BDF8] h-full rounded-full" style={{ width: '84%' }} />
             </div>
           </div>
-          <div className="md:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-slate-600 shadow-2xl group">
-              <img 
-                src="/__l5e/assets-v1/223c68d9-64db-4c3c-a572-34b853d2ec54/prototype-commerce.jpg" 
-                alt="نمای پیش‌نمایش محیط محتواچی و استودیو محتوا"
-                className="h-56 w-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex items-end p-4">
-                <div className="flex items-center justify-between w-full">
-                  <span className="text-xs font-bold text-white bg-slate-900/80 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-700">
-                    ولاگ کافه شمال (وایرال شده)
-                  </span>
-                  <span className="text-xs font-black text-[#38BDF8] bg-sky-950/80 px-2.5 py-1 rounded-xl">
-                    ۱۴.۲k بازدید
-                  </span>
-                </div>
-              </div>
+          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+            <div className="bg-slate-900/60 p-3 rounded-xl text-center">
+              <p className="text-xs text-slate-400">بازدید ماهانه</p>
+              <p className="text-sm font-black text-white mt-1">{stats.reachCount}</p>
+            </div>
+            <div className="bg-slate-900/60 p-3 rounded-xl text-center">
+              <p className="text-xs text-slate-400">ایده‌های ذخیره</p>
+              <p className="text-sm font-black text-white mt-1">{stats.savedIdeasCount} مورد</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* KPI Stats Grid */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Quick Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { title: 'رشد فالوور این ماه', value: stats.followerGrowth, desc: '+۱۲٪ نسبت به ماه قبل', icon: TrendingUp, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-          { title: 'نرخ تعامل پیج', value: stats.engagementRate, desc: 'بالاتر از میانگین همکاران', icon: Star, color: 'text-[#38BDF8]', bg: 'bg-[#38BDF8]/10' },
-          { title: 'بازدید کل ریلزها', value: stats.reachCount, desc: 'بازدید ارگانیک از اکسپلور', icon: Eye, color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
-          { title: 'ایده‌های ذخیره‌شده', value: `${stats.savedIdeasCount} ایده`, desc: 'آماده برای سناریونویسی', icon: Bookmark, color: 'text-amber-400', bg: 'bg-amber-500/10' },
+          { title: 'ویدیوهای منتشر شده', val: videos.filter(v => v.status === 'published').length + ' ویدیوی موفق', icon: Video, color: 'text-sky-400', bg: 'bg-sky-500/10' },
+          { title: 'ایده‌های ذخیره‌شده', val: ideas.filter(i => i.saved).length + ' ایده آماده', icon: BookmarkCheck, color: 'text-amber-400', bg: 'bg-amber-500/10' },
+          { title: 'نرخ تعامل مخاطبان', val: stats.engagementRate, icon: TrendingUp, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+          { title: 'اشتراک فعال کاربر', val: 'طلایی (VIP)', icon: Crown, color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
         ].map((item, idx) => {
           const Icon = item.icon;
           return (
-            <div key={idx} className="rounded-3xl bg-[#334155]/50 border border-slate-700 p-6 shadow-xl space-y-4 hover:border-slate-500 transition-all">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-300">{item.title}</span>
-                <div className={`rounded-2xl p-2.5 ${item.bg} ${item.color}`}>
-                  <Icon className="h-5 w-5" />
-                </div>
+            <div key={idx} className="bg-[#334155]/30 border border-slate-700/60 p-5 rounded-2xl flex items-center gap-4 hover:border-sky-500/40 transition-all">
+              <div className={`w-12 h-12 rounded-2xl ${item.bg} flex items-center justify-center ${item.color}`}>
+                <Icon className="w-6 h-6" />
               </div>
-              <div className="space-y-1">
-                <h3 className="text-2xl font-black text-white">{item.value}</h3>
-                <p className="text-xs text-slate-400">{item.desc}</p>
+              <div>
+                <p className="text-xs text-slate-400">{item.title}</p>
+                <p className="text-base font-black text-white mt-0.5">{item.val}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Quick Action Checklist for Reyhaneh */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-3xl bg-[#334155]/40 border border-slate-700 p-6 space-y-6">
+      {/* Recent Videos & Ideas Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Recent Videos */}
+        <div className="bg-[#334155]/20 border border-slate-700/50 rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-bold text-white">چک‌لیست رشد امروز ریحانه</h3>
-              <p className="text-xs text-slate-400">۳ قدم ساده برای انتشار محتوای حرفه‌ای امروز</p>
-            </div>
-            <span className="rounded-full bg-[#38BDF8]/20 text-[#38BDF8] px-3 py-1 text-xs font-bold">۲ از ۳ انجام شده</span>
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <Video className="w-5 h-5 text-[#38BDF8]" />
+              <span>آخرین ویدیوها</span>
+            </h3>
+            <button onClick={() => navigateTo?.('videos')} className="text-xs font-bold text-[#38BDF8] hover:underline flex items-center gap-1">
+              <span>همه ویدیوها</span>
+              <ChevronLeft className="w-4 h-4" />
+            </button>
           </div>
 
           <div className="space-y-3">
-            {[
-              { task: 'تولید سناریو برای ولاگ دانشگاه', done: true, time: 'تکمیل شده' },
-              { task: 'ادیت خودکار ویدیو کافه با زیرنویس فارسی', done: true, time: 'تکمیل شده' },
-              { task: 'زمان‌بندی پست در ساعت طلایی (۱۸:۳۰)', done: false, time: 'امروز' },
-            ].map((step, idx) => (
-              <div key={idx} className={`flex items-center justify-between p-4 rounded-2xl border transition-all ${step.done ? 'bg-slate-900/60 border-slate-800 opacity-80' : 'bg-[#334155]/80 border-[#38BDF8]/40 shadow-md'}`}>
+            {videos.slice(0, 3).map(video => (
+              <div key={video.id} className="flex items-center justify-between p-3 rounded-2xl bg-[#0F172A]/60 border border-slate-800 hover:border-slate-700 transition-all">
                 <div className="flex items-center gap-3">
-                  <div className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${step.done ? 'bg-emerald-500 text-slate-950' : 'bg-[#38BDF8] text-slate-950'}`}>
-                    {step.done ? <Check className="h-4 w-4" /> : idx + 1}
+                  <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-800 flex-shrink-0">
+                    <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover" />
+                    <div className="absolute bottom-1 end-1 bg-slate-950/80 px-1.5 py-0.5 rounded text-[10px] text-white">
+                      {video.duration}
+                    </div>
                   </div>
-                  <span className={`text-sm font-bold ${step.done ? 'line-through text-slate-400' : 'text-white'}`}>{step.task}</span>
+                  <div>
+                    <h4 className="text-sm font-bold text-white line-clamp-1">{video.title}</h4>
+                    <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
+                      <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                        {VIDEO_PLATFORM_LABELS[video.platform]}
+                      </span>
+                      <span>•</span>
+                      <span>{video.date}</span>
+                    </div>
+                  </div>
                 </div>
-                <span className={`text-xs font-bold px-3 py-1 rounded-xl ${step.done ? 'bg-slate-800 text-slate-400' : 'bg-[#38BDF8]/20 text-[#38BDF8]'}`}>
-                  {step.time}
+                <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${
+                  video.status === 'published' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                  video.status === 'ready' ? 'bg-sky-500/10 text-[#38BDF8] border border-sky-500/20' :
+                  'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                }`}>
+                  {VIDEO_STATUS_LABELS[video.status]}
                 </span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Recent Videos Snapshot */}
-        <div className="rounded-3xl bg-[#334155]/40 border border-slate-700 p-6 space-y-4">
+        {/* Saved Ideas */}
+        <div className="bg-[#334155]/20 border border-slate-700/50 rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-white">آخرین ویدیوها</h3>
-            <button onClick={() => onNavigate?.('editor')} className="text-xs font-bold text-[#38BDF8] hover:underline">همه ویدیوها</button>
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <FileText className="w-5 h-5 text-amber-400" />
+              <span>ایده‌های برتر اسکریپت</span>
+            </h3>
+            <button onClick={() => navigateTo?.('ideas')} className="text-xs font-bold text-[#38BDF8] hover:underline flex items-center gap-1">
+              <span>مدیریت ایده‌ها</span>
+              <ChevronLeft className="w-4 h-4" />
+            </button>
           </div>
+
           <div className="space-y-3">
-            {videos.slice(0, 2).map(vid => (
-              <div key={vid.id} className="flex items-center gap-3 p-3 rounded-2xl bg-slate-900/70 border border-slate-800">
-                <img src={vid.thumbnail} alt={vid.title} className="h-12 w-12 rounded-xl object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-white truncate">{vid.title}</p>
-                  <p className="text-[11px] text-slate-400">{vid.date}</p>
+            {ideas.slice(0, 3).map(idea => (
+              <div key={idea.id} className="p-4 rounded-2xl bg-[#0F172A]/60 border border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-300 font-bold border border-amber-500/20">
+                    {IDEA_CATEGORY_LABELS[idea.category]}
+                  </span>
+                  <span className="text-xs text-slate-400">{idea.hashtags[0]}</span>
                 </div>
-                <span className="rounded-lg bg-sky-500/20 text-[#38BDF8] px-2 py-1 text-[10px] font-bold">
-                  {vid.status}
-                </span>
+                <h4 className="text-sm font-bold text-white">{idea.title}</h4>
+                <p className="text-xs text-slate-300 line-clamp-1">{idea.hook}</p>
               </div>
             ))}
           </div>
-          <button 
-            onClick={() => onNavigate?.('calendar')}
-            className="w-full rounded-2xl bg-[#334155] border border-slate-600 py-2.5 text-xs font-bold text-white hover:bg-slate-700 transition-all text-center block"
-          >
-            مشاهده تقویم محتوایی
-          </button>
         </div>
       </div>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// 2. Ideas & Script Maker View
-// ---------------------------------------------------------------------------
-function IdeasView({ ideas = [], setIdeas, showToast }: { ideas: IdeaItem[]; setIdeas: any; showToast: (m: string) => void }) {
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [userProfile, setUserProfile] = useState({
-    firstName: 'ریحانه',
-    lastName: 'کریمی',
-    phone: '09123456789',
-    email: 'reyhaneh@example.com',
-    subDays: '۲۸ روز',
-    privacy: 'حساب عمومی و امن'
-  });
-  const [formFirstName, setFormFirstName] = useState(userProfile.firstName);
-  const [formLastName, setFormLastName] = useState(userProfile.lastName);
-  const [formPhone, setFormPhone] = useState(userProfile.phone);
-  const [formEmail, setFormEmail] = useState(userProfile.email);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [customPrompt, setCustomPrompt] = useState('');
+function VideosTab({ videos = [], setVideos, showToast }: { videos: VideoItem[], setVideos: React.Dispatch<React.SetStateAction<VideoItem[]>>, showToast: (msg: string) => void }) {
+  const [newTitle, setNewTitle] = useState('');
+  const [newPlatform, setNewPlatform] = useState<'instagram' | 'tiktok' | 'both'>('instagram');
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const categories = ['همه', 'بلاگری', 'آموزشی', 'ادمین', 'ترند'];
+  const handleAddVideo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
 
-  const filteredIdeas = selectedCategory === 'همه' 
-    ? ideas 
-    : ideas.filter(i => i.category === selectedCategory);
+    const created: VideoItem = {
+      id: `vid-${Date.now()}`,
+      title: newTitle.trim(),
+      thumbnail: '/__l5e/assets-v1/68ceadfc-b580-4f18-8679-0088dddd218c/prototype-travel.jpg',
+      duration: '0:40',
+      status: 'ready',
+      platform: newPlatform,
+      date: 'همین الان',
+    };
 
-  const handleCopyText = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    showToast?.('سناریو و کپشن با موفقیت کپی شد!');
-    setTimeout(() => setCopiedId(null), 2000);
+    setVideos?.([created, ...videos]);
+    setNewTitle('');
+    showToast?.('ویدیوی جدید با موفقیت به صف ادیت اضافه شد.');
   };
 
-  const handleAISubmit = async (e: React.FormEvent) => {
+  const toggleStatus = (id: string) => {
+    setVideos?.(videos.map(v => {
+      if (v.id === id) {
+        const nextStatus = v.status === 'ready' ? 'published' : v.status === 'published' ? 'draft' : 'ready';
+        return { ...v, status: nextStatus };
+      }
+      return v;
+    }));
+    showToast?.('وضعیت ویدیو بروزرسانی شد.');
+  };
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-black text-white">ادیتور هوشمند ویدیو</h2>
+          <p className="text-xs text-slate-300 mt-1">مدیریت، زیرنویس‌گذاری خودکار و انتشار ویدیوهای کوتاه</p>
+        </div>
+      </div>
+
+      {/* Add new video form */}
+      <form onSubmit={handleAddVideo} className="bg-[#334155]/30 border border-slate-700/60 p-6 rounded-3xl space-y-4">
+        <h3 className="text-sm font-bold text-white">افزودن ویدیوی جدید جهت پردازش هوشمند</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="sm:col-span-2 space-y-1.5">
+            <label htmlFor="video-title-input" className="text-xs font-medium text-slate-300">عنوان ویدیو / موضوع</label>
+            <input
+              id="video-title-input"
+              type="text"
+              value={newTitle}
+              onChange={e => setNewTitle(e.target.value)}
+              placeholder="مثلا: ولاگ کافه گردی و بررسی دکوراسیون..."
+              maxLength={100}
+              className="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#38BDF8]"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="video-platform-select" className="text-xs font-medium text-slate-300">پلتفرم هدف</label>
+            <select
+              id="video-platform-select"
+              value={newPlatform}
+              onChange={e => setNewPlatform(e.target.value as any)}
+              className="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#38BDF8]"
+            >
+              <option value="instagram">{VIDEO_PLATFORM_LABELS.instagram}</option>
+              <option value="tiktok">{VIDEO_PLATFORM_LABELS.tiktok}</option>
+              <option value="both">{VIDEO_PLATFORM_LABELS.both}</option>
+            </select>
+          </div>
+        </div>
+        <div className="flex justify-end pt-2">
+          <button
+            type="submit"
+            className="bg-[#38BDF8] hover:bg-sky-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-sm shadow-md transition-all flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            <span>افزودن به صف ادیت</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Videos List */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {videos.map(video => (
+          <div key={video.id} className="bg-[#334155]/20 border border-slate-700/60 rounded-3xl overflow-hidden flex flex-col justify-between hover:border-sky-500/40 transition-all shadow-lg">
+            <div>
+              <div className="relative h-48 bg-slate-800">
+                <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                <div className="absolute bottom-3 start-3 end-3 flex items-center justify-between">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md text-xs text-white font-mono">
+                    {video.duration}
+                  </span>
+                  <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                    video.status === 'published' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
+                    video.status === 'ready' ? 'bg-sky-500/20 text-[#38BDF8] border border-sky-500/30' :
+                    'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                  }`}>
+                    {VIDEO_STATUS_LABELS[video.status]}
+                  </span>
+                </div>
+              </div>
+              <div className="p-5 space-y-2">
+                <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">
+                    {VIDEO_PLATFORM_LABELS[video.platform]}
+                  </span>
+                  <span>•</span>
+                  <span>{video.date}</span>
+                </div>
+                <h4 className="text-base font-bold text-white">{video.title}</h4>
+              </div>
+            </div>
+
+            <div className="p-5 pt-0 flex items-center justify-between gap-3 border-t border-slate-800/80 mt-4">
+              <button
+                onClick={() => toggleStatus(video.id)}
+                className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition-colors"
+              >
+                تغییر وضعیت
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function IdeasTab({ ideas = [], setIdeas, showToast }: { ideas: IdeaItem[], setIdeas: React.Dispatch<React.SetStateAction<IdeaItem[]>>, showToast: (msg: string) => void }) {
+  const [topic, setTopic] = useState('');
+  const [loadingAi, setLoadingAi] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  const handleAiGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customPrompt.trim()) return;
-    setIsGenerating(true);
+    if (!topic.trim()) return;
+
+    setLoadingAi(true);
+    setAiError(null);
+
     try {
-      const res = await ai.generate(`یک ایده جذاب اینستاگرام با موضوع "${customPrompt}" به زبان فارسی تولید کن به همراه قلاب ۳ ثانیه اول، متن سناریو، کپشن و هشتگ‌ها.`);
+      const resText = await ai.generate(`موضوع ایده: ${topic}`);
+      const parsed = JSON.parse(resText);
+
       const newIdea: IdeaItem = {
         id: `idea-${Date.now()}`,
-        title: customPrompt,
-        category: 'ترند',
-        hook: 'آیا می‌دانستید این ترفند ساده چقدر سرعت کار شما را بالا می‌برد؟',
-        script: res || 'متن سناریو تولید شده توسط هوش مصنوعی محتواچی...',
-        caption: 'نظرتون چیه؟ برامون کامنت بذارید 👇',
-        hashtags: ['#محتواچی', '#رشد_پیج', '#ترند_جدید'],
+        title: parsed.title || topic,
+        category: 'vlog',
+        hook: parsed.hook || 'هوک جذابی که مخاطب را میخکوب کند...',
+        script: parsed.script || 'متن اسکریپت ویدیو...',
+        caption: parsed.caption || 'کپشن جذاب همراه با کال تو اکشن',
+        hashtags: parsed.hashtags || ['#محتواچی', '#ولاگ'],
         saved: true,
       };
+
       setIdeas?.([newIdea, ...ideas]);
-      setCustomPrompt('');
-      showToast?.('ایده جدید با موفقیت توسط هوش مصنوعی ساخته شد!');
+      setTopic('');
+      showToast?.('ایده و اسکریپت هوشمند با موفقیت تولید شد.');
     } catch (err) {
-      showToast?.('خطا در تولید ایده هوشمند. لطفاً دوباره تلاش کنید.');
+      setAiError('خطا در ارتباط با هوش مصنوعی. لطفا دوباره تلاش کنید.');
     } finally {
-      setIsGenerating(false);
+      setLoadingAi(false);
     }
   };
 
+  const toggleSave = (id: string) => {
+    setIdeas?.(ideas.map(i => i.id === id ? { ...i, saved: !i.saved } : i));
+    showToast?.('وضعیت ذخیره‌سازی ایده تغییر کرد.');
+  };
+
   return (
-    <div className="space-y-8 animate-fadeIn">
-      <h1 className="sr-only">صفحه ایده‌پرداز و سناریوساز هوشمند محتواچی</h1>
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl bg-[#334155]/60 border border-slate-700 p-6 sm:p-8">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8]/20 px-3 py-1 text-xs font-bold text-[#38BDF8]">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>هوش مصنوعی سناریونویس</span>
-          </div>
-          <h2 className="text-2xl font-black text-white">ایده‌پرداز و اسکریپت‌ساز حرفه‌ای</h2>
-          <p className="text-xs sm:text-sm text-slate-300">دیگر نگران اتمام ایده نباشید! هر موضوعی را وارد کنید تا هوش مصنوعی سناریوی وایرال برایتان بسازد.</p>
+    <div className="space-y-8 animate-fade-in">
+      <div>
+        <h2 className="text-2xl font-black text-white">ایده‌پرداز و اسکریپت‌ساز هوشمند</h2>
+        <p className="text-xs text-slate-300 mt-1">تولید هووک، متن اسکریپت و کپشن وایرال در کسری از ثانیه</p>
+      </div>
+
+      {/* AI Generator Box */}
+      <div className="bg-[#334155]/30 border border-slate-700/60 p-6 lg:p-8 rounded-3xl space-y-4 shadow-xl">
+        <div className="flex items-center gap-2 text-[#38BDF8]">
+          <Sparkles className="w-5 h-5" />
+          <h3 className="text-base font-bold text-white">درخواست ایده و اسکریپت از هوش مصنوعی</h3>
         </div>
 
-        {/* AI Quick Generator Form */}
-        <form onSubmit={handleAISubmit} className="flex items-center gap-2 bg-slate-900 p-2 rounded-2xl border border-slate-700 w-full md:w-auto">
-          <input
-            type="text"
-            value={customPrompt}
-            onChange={(e) => setCustomPrompt(e.target.value)}
-            placeholder="موضوع دلخواه (مثلاً:ولاگ کافه، ادیت سریع...)"
-            className="bg-transparent px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none w-full md:w-64"
-          />
-          <button
-            type="submit"
-            disabled={isGenerating}
-            className="flex items-center gap-1.5 rounded-xl bg-[#38BDF8] px-4 py-2.5 text-xs font-black text-slate-950 hover:bg-sky-400 transition-all shrink-0 disabled:opacity-50"
-          >
-            {isGenerating ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            <span>{isGenerating ? 'در حال ساخت...' : 'تولید ایده'}</span>
-          </button>
-        </form>
-      </div>
-
-      {/* Category Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`rounded-2xl px-5 py-2.5 text-xs font-bold transition-all shrink-0 ${
-              selectedCategory === cat 
-                ? 'bg-[#38BDF8] text-slate-950 shadow-lg shadow-[#38BDF8]/20 font-black' 
-                : 'bg-[#334155]/60 border border-slate-700 text-slate-300 hover:bg-[#334155]'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {/* Ideas Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredIdeas.map((idea) => (
-          <div 
-            key={idea.id}
-            className="rounded-3xl bg-[#334155]/50 border border-slate-700 p-6 shadow-xl flex flex-col justify-between space-y-4 hover:border-slate-500 transition-all"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-[#38BDF8]/20 px-3 py-1 text-xs font-bold text-[#38BDF8]">
-                  {idea.category}
-                </span>
-                <button
-                  onClick={() => {
-                    const updated = ideas.map(i => i.id === idea.id ? { ...i, saved: !i.saved } : i);
-                    setIdeas?.(updated);
-                    showToast?.(idea.saved ? 'ایده از ذخیره‌شده‌ها برداشته شد' : 'ایده به علاقه‌مندی‌ها اضافه شد!');
-                  }}
-                  className={`rounded-xl p-2 transition-all ${
-                    idea.saved ? 'bg-[#38BDF8] text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white'
-                  }`}
-                  aria-label="ذخیره ایده"
-                >
-                  {idea.saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-                </button>
-              </div>
-
-              <h3 className="text-lg font-bold text-white">{idea.title}</h3>
-
-              <div className="rounded-2xl bg-slate-900/60 border border-slate-700/60 p-3.5 space-y-1">
-                <span className="text-xs font-bold text-[#38BDF8]">قلاب (۳ ثانیه اول):</span>
-                <p className="text-xs text-slate-200 leading-relaxed">{idea.hook}</p>
-              </div>
-
-              <div className="rounded-2xl bg-slate-900/60 border border-slate-700/60 p-3.5 space-y-1">
-                <span className="text-xs font-bold text-slate-300">سناریو و متن:</span>
-                <p className="text-xs text-slate-300 whitespace-pre-line leading-relaxed">{idea.script}</p>
-              </div>
-
-              <div className="rounded-2xl bg-slate-900/60 border border-slate-700/60 p-3.5 space-y-1">
-                <span className="text-xs font-bold text-slate-300">کپشن آماده:</span>
-                <p className="text-xs text-slate-300 leading-relaxed">{idea.caption}</p>
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-slate-700/60 flex items-center justify-between">
-              <div className="flex flex-wrap gap-1 max-w-[65%]">
-                {idea.hashtags.map((tag, idx) => (
-                  <span key={idx} className="text-[10px] text-sky-300 bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-700">
-                    {tag}
-                  </span>
-                ))}
-              </div>
+        <form onSubmit={handleAiGenerate} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="ai-topic-input" className="text-xs font-medium text-slate-300">موضوع یا حوزه فعالیت شما چیست؟</label>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input
+                id="ai-topic-input"
+                type="text"
+                value={topic}
+                onChange={e => setTopic(e.target.value)}
+                placeholder="مثلا: ولاگ روزمرگی در کافه، آموزش ادیت عکس، روتین درس خواندن..."
+                maxLength={150}
+                className="flex-1 bg-[#0F172A] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#38BDF8]"
+              />
               <button
-                onClick={() => handleCopyText(`${idea.title}\n\n${idea.hook}\n\n${idea.script}\n\n${idea.caption}\n\n${idea.hashtags.join(' ')}`, idea.id)}
-                className="flex items-center gap-1.5 rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700 transition-all shrink-0"
+                type="submit"
+                disabled={loadingAi}
+                className="bg-[#38BDF8] hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-bold px-8 py-3 rounded-xl text-sm shadow-lg shadow-sky-500/20 transition-all flex items-center justify-center gap-2 flex-shrink-0"
               >
-                {copiedId === idea.id ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedId === idea.id ? 'کپی شد' : 'کپی سناریو'}</span>
+                {loadingAi ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>در حال تولید...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4" />
+                    <span>تولید با هوش مصنوعی</span>
+                  </>
+                )}
               </button>
             </div>
+            <div className="flex justify-between items-center text-xs text-slate-400 px-1">
+              <span>حداکثر ۱۵۰ کاراکتر</span>
+              <span>{topic.length}/150</span>
+            </div>
+          </div>
+        </form>
+
+        {aiError && (
+          <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-center gap-2" role="alert" aria-live="polite">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{aiError}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Ideas List */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {ideas.map(idea => (
+          <div key={idea.id} className="bg-[#334155]/20 border border-slate-700/60 rounded-3xl p-6 flex flex-col justify-between space-y-4 hover:border-sky-500/40 transition-all shadow-lg">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 font-bold border border-amber-500/20">
+                  {IDEA_CATEGORY_LABELS[idea.category]}
+                </span>
+                <button 
+                  onClick={() => toggleSave(idea.id)} 
+                  className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+                  aria-label={idea.saved ? 'حذف از ذخیره‌ها' : 'ذخیره ایده'}
+                >
+                  {idea.saved ? <BookmarkCheck className="w-5 h-5 text-[#38BDF8]" /> : <Bookmark className="w-5 h-5" />}
+                </button>
+              </div>
+
+              <h4 className="text-base font-bold text-white">{idea.title}</h4>
+              
+              <div className="bg-[#0F172A]/70 p-3.5 rounded-2xl border border-slate-800/80 space-y-1">
+                <span className="text-[11px] font-bold text-sky-400">هوک (شروع جذاب):</span>
+                <p className="text-xs text-slate-200">{idea.hook}</p>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold text-slate-400">متن اسکریپت:</span>
+                <p className="text-xs text-slate-300 whitespace-pre-line bg-slate-900/40 p-3 rounded-xl">{idea.script}</p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-800 flex flex-wrap gap-1.5">
+              {idea.hashtags.map((tag, idx) => (
+                <span key={idx} className="text-[11px] text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md font-mono">
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
         ))}
       </div>
@@ -530,432 +660,176 @@ function IdeasView({ ideas = [], setIdeas, showToast }: { ideas: IdeaItem[]; set
   );
 }
 
-// ---------------------------------------------------------------------------
-// 3. Video Editor View
-// ---------------------------------------------------------------------------
-function EditorView({ videos = [], setVideos, showToast }: { videos: VideoItem[]; setVideos: any; showToast: (m: string) => void }) {
-  const [selectedStyle, setSelectedStyle] = useState<'سینمایی' | 'پویای تند' | 'بلاگری دنج' | 'مینی‌مال'>('بلاگری دنج');
-  const [autoSubtitles, setAutoSubtitles] = useState(true);
-  const [bgMusic, setBgMusic] = useState('لایف‌استایل آرامش‌بخش');
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [videoTitle, setVideoTitle] = useState('ولاگ جدید دانشگاه و کافه');
-  const [platform, setPlatform] = useState<'اینستاگرام' | 'تیک‌تاک' | 'هر دو'>('اینستاگرام');
-
-  const handleStartEditing = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      const newVideo: VideoItem = {
-        id: `vid-${Date.now()}`,
-        title: videoTitle,
-        thumbnail: '/__l5e/assets-v1/68ceadfc-b580-4f18-8679-0088dddd218c/prototype-travel.jpg',
-        duration: '0:55',
-        status: 'آماده',
-        platform: platform,
-        date: 'همین الان',
-      };
-      setVideos?.([newVideo, ...videos]);
-      showToast?.('ویدیو با موفقیت توسط ادیتور خودکار آماده شد!');
-    }, 2500);
-  };
-
-  return (
-    <div className="space-y-8 animate-fadeIn">
-      <h1 className="sr-only">ادیتور خودکار ویدیو و زیرنویس‌ساز محتواچی</h1>
-      {/* Banner */}
-      <div className="rounded-3xl bg-[#334155]/60 border border-slate-700 p-6 sm:p-8 space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8]/20 px-3 py-1 text-xs font-bold text-[#38BDF8]">
-          <Video className="h-3.5 w-3.5" />
-          <span>هوش مصنوعی ادیتور اتوماتیک</span>
-        </div>
-        <h2 className="text-2xl font-black text-white">ادیتور خودکار ویدیو برای ریحانه</h2>
-        <p className="text-xs sm:text-sm text-slate-300">ویدیوی خام را آپلود کنید، استایل مورد نظر را انتخاب کنید تا زیرنویس متحرک، اصلاح رنگ و موزیک پس‌زمینه خودکار اعمال شود.</p>
-      </div>
-
-      <div className="grid gap-8 lg:grid-cols-12">
-        {/* Editor Controls Form */}
-        <form onSubmit={handleStartEditing} className="lg:col-span-7 space-y-6 rounded-3xl bg-[#334155]/50 border border-slate-700 p-6 sm:p-8">
-          <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-300" htmlFor="videoTitleInput">عنوان ویدیو / پروژه</label>
-            <input 
-              id="videoTitleInput"
-              type="text" 
-              value={videoTitle}
-              onChange={(e) => setVideoTitle(e.target.value)}
-              className="w-full rounded-2xl bg-slate-900 border border-slate-700 px-4 py-3 text-xs text-white focus:border-[#38BDF8] focus:outline-none"
-              required
-            />
-          </div>
-
-          <div className="space-y-3">
-            <label className="text-xs font-bold text-slate-300">انتخاب پلتفرم انتشار</label>
-            <div className="grid grid-cols-3 gap-3">
-              {(['اینستاگرام', 'تیک‌تاک', 'هر دو'] as const).map(p => (
-                <button
-                  type="button"
-                  key={p}
-                  onClick={() => setPlatform(p)}
-                  className={`rounded-2xl py-3 text-xs font-bold border transition-all ${
-                    platform === p 
-                      ? 'bg-[#38BDF8] text-slate-950 border-[#38BDF8] font-black shadow-lg shadow-[#38BDF8]/20' 
-                      : 'bg-slate-900/60 border-slate-700 text-slate-300 hover:bg-slate-900'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <label className="text-xs font-bold text-slate-300">استایل ادیت و رنگ‌بندی</label>
-            <div className="grid grid-cols-2 gap-3">
-              {(['بلاگری دنج', 'پویای تند', 'سینمایی', 'مینی‌مال'] as const).map(style => (
-                <button
-                  type="button"
-                  key={style}
-                  onClick={() => setSelectedStyle(style)}
-                  className={`rounded-2xl p-4 text-right border transition-all space-y-1 ${
-                    selectedStyle === style 
-                      ? 'bg-[#38BDF8]/20 border-[#38BDF8] text-white shadow-md' 
-                      : 'bg-slate-900/60 border-slate-700 text-slate-300 hover:bg-slate-900'
-                  }`}
-                >
-                  <p className="text-xs font-bold text-white">{style}</p>
-                  <p className="text-[10px] text-slate-400">مناسب برای ریلزهای پربازدید</p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <label className="text-xs font-bold text-slate-300">موزیک پس‌زمینه ترند</label>
-            <select
-              value={bgMusic}
-              onChange={(e) => setBgMusic(e.target.value)}
-              className="w-full rounded-2xl bg-slate-900 border border-slate-700 px-4 py-3 text-xs text-white focus:border-[#38BDF8] focus:outline-none"
-            >
-              <option>لایف‌استایل آرامش‌بخش (Lo-Fi)</option>
-              <option>هیجان‌انگیز و ریتمیک (Upbeat)</option>
-              <option>مدرن و کافه‌ای (Acoustic Cafe)</option>
-              <option>بدون موزیک پس‌زمینه</option>
-            </select>
-          </div>
-
-          <div className="flex items-center justify-between pt-2">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input 
-                type="checkbox" 
-                checked={autoSubtitles}
-                onChange={(e) => setAutoSubtitles(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-[#38BDF8] focus:ring-0"
-              />
-              <span className="text-xs font-bold text-slate-200">افزودن زیرنویس فارسی متحرک هوشمند</span>
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isProcessing}
-            className="w-full rounded-2xl bg-[#38BDF8] py-4 text-sm font-black text-slate-950 shadow-xl shadow-[#38BDF8]/30 hover:bg-sky-400 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {isProcessing ? <RefreshCw className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-            <span>{isProcessing ? 'در حال رندر و هوش مصنوعی...' : 'شروع ادیت خودکار و خروجی'}</span>
-          </button>
-        </form>
-
-        {/* Video Preview & Queue Panel */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="rounded-3xl bg-[#334155]/50 border border-slate-700 p-6 space-y-4">
-            <h3 className="text-lg font-bold text-white">پیش‌نمایش ویدیو</h3>
-            <div className="relative overflow-hidden rounded-2xl border border-slate-600 aspect-[9/16] bg-slate-950">
-              <img 
-                src="/__l5e/assets-v1/68ceadfc-b580-4f18-8679-0088dddd218c/prototype-travel.jpg" 
-                alt="پیش‌نمایش خروجی ویدیو در محتواچی"
-                className="h-full w-full object-cover opacity-80"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/30 flex flex-col justify-between p-4">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-lg bg-slate-900/80 px-2.5 py-1 text-[10px] font-bold text-white border border-slate-700">
-                    {platform}
-                  </span>
-                  <span className="rounded-lg bg-[#38BDF8] px-2.5 py-1 text-[10px] font-black text-slate-950">
-                    {selectedStyle}
-                  </span>
-                </div>
-                <div className="space-y-2 text-center pb-8">
-                  <div className="inline-block bg-black/70 backdrop-blur px-4 py-2 rounded-xl border border-white/20 text-xs font-bold text-white shadow-xl animate-pulse">
-                    «کافه گردی شمال با دوستای دانشگاه ☕️»
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 4. Story Maker View
-// ---------------------------------------------------------------------------
-function StoriesView({ stories = [], setStories, showToast }: { stories: StoryItem[]; setStories: any; showToast: (m: string) => void }) {
+function StoriesTab({ stories = [], setStories, showToast }: { stories: StoryItem[], setStories: React.Dispatch<React.SetStateAction<StoryItem[]>>, showToast: (msg: string) => void }) {
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
-  const [storyType, setStoryType] = useState<'نظرسنجی' | 'پرسش و پاسخ' | 'پشت صحنه' | 'معرفی محصول'>('نظرسنجی');
 
-  const handleCreateStory = (e: React.FormEvent) => {
+  const handleAddStory = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim() || !newContent.trim()) return;
-    const item: StoryItem = {
+
+    const created: StoryItem = {
       id: `story-${Date.now()}`,
-      title: newTitle,
-      type: storyType,
-      content: newContent,
-      status: 'طراحی شده',
-      bgTheme: 'from-sky-600 to-indigo-900',
+      title: newTitle.trim(),
+      type: 'poll',
+      content: newContent.trim(),
+      status: 'designed',
+      bgTheme: 'from-sky-500 to-indigo-600',
     };
-    setStories?.([item, ...stories]);
+
+    setStories?.([created, ...stories]);
     setNewTitle('');
     setNewContent('');
-    showToast?.('استوری دسته‌ای جدید با موفقیت طراحی شد!');
+    showToast?.('استوری جدید با موفقیت طراحی شد.');
   };
 
   return (
-    <div className="space-y-8 animate-fadeIn">
-      <h1 className="sr-only">استوری‌ساز دسته‌ای و قالب‌های اینستاگرام محتواچی</h1>
-      {/* Banner */}
-      <div className="rounded-3xl bg-[#334155]/60 border border-slate-700 p-6 sm:p-8 space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8]/20 px-3 py-1 text-xs font-bold text-[#38BDF8]">
-          <Smartphone className="h-3.5 w-3.5" />
-          <span>استوری‌ساز دسته‌ای اینستاگرام</span>
-        </div>
-        <h2 className="text-2xl font-black text-white">طراحی سریع سری استوری‌های روزانه</h2>
-        <p className="text-xs sm:text-sm text-slate-300">برای استوری‌های روزانه زمان کمتری بگذارید! قالب‌های تعاملی، نظرسنجی و پشت صحنه را به‌صورت دسته‌ای بسازید.</p>
+    <div className="space-y-8 animate-fade-in">
+      <div>
+        <h2 className="text-2xl font-black text-white">استوری‌ساز دسته‌ای</h2>
+        <p className="text-xs text-slate-300 mt-1">طراحی سریع قالب‌های تعاملی، نظرسنجی و پرسش و پاسخ</p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        {/* Story Form */}
-        <form onSubmit={handleCreateStory} className="lg:col-span-5 space-y-4 rounded-3xl bg-[#334155]/50 border border-slate-700 p-6">
-          <h3 className="text-base font-bold text-white">ساخت استوری جدید</h3>
-          
+      <form onSubmit={handleAddStory} className="bg-[#334155]/30 border border-slate-700/60 p-6 rounded-3xl space-y-4">
+        <h3 className="text-sm font-bold text-white">افزودن استوری جدید</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-300" htmlFor="storyTypeSelect">نوع استوری</label>
-            <select
-              id="storyTypeSelect"
-              value={storyType}
-              onChange={(e: any) => setStoryType(e.target.value)}
-              className="w-full rounded-2xl bg-slate-900 border border-slate-700 px-4 py-3 text-xs text-white focus:outline-none"
-            >
-              <option value="نظرسنجی">نظرسنجی تعاملی (Poll)</option>
-              <option value="پرسش و پاسخ">پرسش و پاسخ (Q&A)</option>
-              <option value="پشت صحنه">پشت صحنه (Behind the Scenes)</option>
-              <option value="معرفی محصول">معرفی محصول / لینک</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-300" htmlFor="storyTitleInput">عنوان استوری</label>
-            <input 
-              id="storyTitleInput"
+            <label htmlFor="story-title-input" className="text-xs font-medium text-slate-300">عنوان استوری</label>
+            <input
+              id="story-title-input"
               type="text"
               value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="مثلاً: نظر شما درباره ادیت امروز چیه؟"
-              className="w-full rounded-2xl bg-slate-900 border border-slate-700 px-4 py-3 text-xs text-white focus:outline-none"
-              required
+              onChange={e => setNewTitle(e.target.value)}
+              placeholder="مثلا: نظرسنجی درباره ویدیوی جدید..."
+              maxLength={80}
+              className="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#38BDF8]"
             />
           </div>
-
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-300" htmlFor="storyContentArea">محتوا یا سوال استوری</label>
-            <textarea
-              id="storyContentArea"
-              rows={3}
+            <label htmlFor="story-content-input" className="text-xs font-medium text-slate-300">محتوای متنی / پرسش</label>
+            <input
+              id="story-content-input"
+              type="text"
               value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              placeholder="متن داخل استوری یا گزینه اول و دوم..."
-              className="w-full rounded-2xl bg-slate-900 border border-slate-700 px-4 py-3 text-xs text-white focus:outline-none resize-none"
-              required
+              onChange={e => setNewContent(e.target.value)}
+              placeholder="مثلا: کافه گردی ☕️ یا طبیعت 🌲"
+              maxLength={120}
+              className="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#38BDF8]"
             />
           </div>
-
+        </div>
+        <div className="flex justify-end pt-2">
           <button
             type="submit"
-            className="w-full rounded-2xl bg-[#38BDF8] py-3 text-xs font-black text-slate-950 shadow-lg shadow-[#38BDF8]/20 hover:bg-sky-400 transition-all"
+            className="bg-[#38BDF8] hover:bg-sky-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-sm shadow-md transition-all flex items-center gap-2"
           >
-            افزودن به مجموعه استوری‌ها
+            <Plus className="w-4 h-4" />
+            <span>ثبت و تولید استوری</span>
           </button>
-        </form>
-
-        {/* Story Preview Cards Grid */}
-        <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
-          {stories.map(story => (
-            <div key={story.id} className={`rounded-3xl bg-gradient-to-tr ${story.bgTheme} p-6 border border-white/20 shadow-xl flex flex-col justify-between space-y-6 text-white`}>
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-black/40 backdrop-blur px-3 py-1 text-[11px] font-bold text-[#38BDF8] border border-white/10">
-                  {story.type}
-                </span>
-                <span className="text-[10px] font-bold bg-white/20 px-2.5 py-1 rounded-xl">
-                  {story.status}
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <h4 className="text-base font-black">{story.title}</h4>
-                <p className="text-xs text-slate-200 leading-relaxed bg-black/30 backdrop-blur p-3 rounded-2xl border border-white/10">
-                  {story.content}
-                </p>
-              </div>
-
-              <div className="pt-2 flex items-center justify-between border-t border-white/10">
-                <span className="text-[11px] text-slate-300">قالب آماده اینستاگرام</span>
-                <button
-                  onClick={() => showToast?.(`استوری "${story.title}" کپی شد و آماده انتشار است!`)}
-                  className="rounded-xl bg-white text-slate-950 px-3 py-1.5 text-xs font-bold hover:bg-slate-200 transition-all shadow"
-                >
-                  کپی محتوا
-                </button>
-              </div>
-            </div>
-          ))}
         </div>
+      </form>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {stories.map(story => (
+          <div key={story.id} className={`rounded-3xl p-6 bg-gradient-to-br ${story.bgTheme} text-white shadow-xl flex flex-col justify-between h-72 relative overflow-hidden`}>
+            <div className="absolute top-0 end-0 p-6 opacity-10 pointer-events-none">
+              <Layout className="w-32 h-32" />
+            </div>
+            
+            <div className="space-y-3 relative z-10">
+              <div className="flex items-center justify-between">
+                <span className="px-3 py-1 rounded-full bg-slate-950/40 backdrop-blur-md text-xs font-bold text-white border border-white/20">
+                  {STORY_TYPE_LABELS[story.type]}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md text-xs font-bold text-emerald-300 border border-emerald-500/30">
+                  {STORY_STATUS_LABELS[story.status]}
+                </span>
+              </div>
+              <h4 className="text-lg font-black">{story.title}</h4>
+            </div>
+
+            <div className="relative z-10 bg-slate-950/40 backdrop-blur-md p-4 rounded-2xl border border-white/10">
+              <p className="text-sm font-medium">{story.content}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// 5. Calendar & Scheduling View
-// ---------------------------------------------------------------------------
-function CalendarView({ videos = [], showToast }: { videos: VideoItem[]; showToast: (m: string) => void }) {
+function PricingTab({ subscription = {}, showToast }: { subscription: SubscriptionInfo, showToast: (msg: string) => void }) {
+  const [selectedPlan, setSelectedPlan] = useState<'bronze' | 'silver' | 'gold'>('gold');
+
+  const plans = [
+    { id: 'bronze', name: 'برنزی', price: '۲۹۰,۰۰۰ تومان', desc: 'مناسب بلاگرهای تازه‌کار' },
+    { id: 'silver', name: 'نقره‌ای', price: '۴۹۰,۰۰۰ تومان', desc: 'محبوب‌ترین برای رشد سریع' },
+    { id: 'gold', name: 'طلایی (VIP)', price: '۷۹۰,۰۰۰ تومان', desc: 'دسترسی نامحدود + هوش مصنوعی کامل' },
+  ];
+
   return (
-    <div className="space-y-8 animate-fadeIn">
-      <h1 className="sr-only">تقویم و زمان‌بندی هوشمند ساعت طلایی محتواچی</h1>
-      {/* Banner */}
-      <div className="rounded-3xl bg-[#334155]/60 border border-slate-700 p-6 sm:p-8 space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8]/20 px-3 py-1 text-xs font-bold text-[#38BDF8]">
-          <CalendarIcon className="h-3.5 w-3.5" />
-          <span>تقویم و زمان‌بندی ساعت طلایی</span>
+    <div className="space-y-8 animate-fade-in max-w-5xl mx-auto">
+      <div className="text-center space-y-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-bold">
+          <Crown className="w-3.5 h-3.5" />
+          <span>اشتراک‌های ویژه محتواچی</span>
         </div>
-        <h2 className="text-2xl font-black text-white">زمان‌بندی خودکار در اوج بازدید مخاطبان</h2>
-        <p className="text-xs sm:text-sm text-slate-300">محتواچی بر اساس تحلیل فعالیت فالوورهای ریحانه، بهترین ساعت انتشار (ساعت طلایی ۱۸ تا ۲۱) را پیشنهاد می‌دهد.</p>
+        <h2 className="text-3xl font-black text-white">طرفیت کانال خود را چند برابر کنید</h2>
+        <p className="text-sm text-slate-300">با ارتقای حساب کاربری، به تمام قابلیت‌های هوش مصنوعی بدون محدودیت دسترسی داشته باشید.</p>
       </div>
 
-      {/* Days Grid */}
-      <div className="grid gap-4 md:grid-cols-7">
-        {['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'].map((day, idx) => {
-          const isToday = idx === 1; // e.g. Sunday
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+        {plans.map(plan => {
+          const isSelected = selectedPlan === plan.id;
           return (
             <div 
-              key={day}
-              className={`rounded-3xl p-5 border flex flex-col justify-between space-y-4 ${
-                isToday ? 'bg-[#334155] border-[#38BDF8] shadow-xl' : 'bg-[#334155]/30 border-slate-700'
+              key={plan.id}
+              onClick={() => setSelectedPlan(plan.id as any)}
+              className={`rounded-3xl p-6 border transition-all cursor-pointer flex flex-col justify-between relative ${
+                isSelected 
+                  ? 'bg-[#334155]/60 border-[#38BDF8] shadow-2xl shadow-sky-500/10 scale-105' 
+                  : 'bg-[#334155]/20 border-slate-700/60 hover:border-slate-600'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white">{day}</span>
-                {isToday && <span className="rounded-full bg-[#38BDF8] text-slate-950 px-2 py-0.5 text-[10px] font-black">امروز</span>}
-              </div>
+              {plan.id === 'gold' && (
+                <div className="absolute -top-3 start-1/2 -translate-x-1/2 bg-[#38BDF8] text-slate-950 font-bold text-xs px-3 py-1 rounded-full shadow">
+                  پیشنهاد ویژه
+                </div>
+              )}
 
-              <div className="space-y-2">
-                {idx === 1 && (
-                  <div className="rounded-2xl bg-slate-900/80 border border-[#38BDF8]/40 p-3 space-y-1.5 shadow">
-                    <span className="text-[10px] font-black text-[#38BDF8]">ساعت طلایی: ۱۸:۳۰</span>
-                    <p className="text-xs font-bold text-white">ولاگ کافه شمال</p>
-                    <span className="inline-block text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-lg">منتشر شده</span>
-                  </div>
-                )}
-                {idx === 3 && (
-                  <div className="rounded-2xl bg-slate-900/80 border border-slate-700 p-3 space-y-1.5 shadow">
-                    <span className="text-[10px] font-black text-amber-400">ساعت طلایی: ۲۰:۰۰</span>
-                    <p className="text-xs font-bold text-white">ادیت سریع با هوش مصنوعی</p>
-                    <span className="inline-block text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-lg">آماده</span>
-                  </div>
-                )}
-                {idx !== 1 && idx !== 3 && (
-                  <div className="py-6 text-center">
-                    <p className="text-[11px] text-slate-400">بدون پست زمان‌بندی شده</p>
-                  </div>
-                )}
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-bold text-white">{plan.name}</h3>
+                  <p className="text-xs text-slate-300 mt-1">{plan.desc}</p>
+                </div>
+                <div className="text-2xl font-black text-[#38BDF8]">{plan.price}</div>
+
+                <ul className="space-y-2.5 pt-4 border-t border-slate-700/60 text-xs text-slate-300">
+                  {subscription.features.map((feat, idx) => (
+                    <li key={idx} className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <button
-                onClick={() => showToast?.(`برنامه‌ریزی پست جدید برای روز ${day} انجام شد!`)}
-                className="w-full rounded-xl bg-slate-900/80 border border-slate-700 py-2 text-[11px] font-bold text-slate-300 hover:text-white hover:border-[#38BDF8] transition-all"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showToast?.(`اشتراک ${plan.name} با موفقیت فعال شد!`);
+                }}
+                className={`w-full mt-6 py-3 rounded-xl font-bold text-xs transition-all ${
+                  isSelected 
+                    ? 'bg-[#38BDF8] text-slate-950 shadow-md hover:bg-sky-400' 
+                    : 'bg-slate-800 text-white hover:bg-slate-700'
+                }`}
               >
-                + افزودن پست
+                {isSelected ? 'پلن فعلی شما' : 'انتخاب و خرید اشتراک'}
               </button>
             </div>
           );
         })}
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 6. Pricing View
-// ---------------------------------------------------------------------------
-function PricingView({ subscription, setSubscription, showToast }: { subscription: SubscriptionInfo; setSubscription: any; showToast: (m: string) => void }) {
-  const [selectedPlan, setSelectedPlan] = useState<string>('طلایی');
-
-  const handleSelectPlan = (planName: string, priceText: string) => {
-    setSelectedPlan(planName);
-    setSubscription?.({
-      planName: planName,
-      price: priceText,
-      status: 'فعال',
-      expiryDate: '۱۴۰۴/۱۲/۲۹',
-      features: [
-        'دسترسی نامحدود به هوش مصنوعی اسکریپت‌ساز',
-        'ادیتور خودکار ویدیو بدون واترمارک',
-        'استوری‌ساز دسته‌ای پیشرفته',
-        'تقویم ساعت طلایی و پشتیبانی VIP'
-      ]
-    });
-    showToast?.(`اشتراک ${planName} با موفقیت فعال شد! 🎉`);
-  };
-
-  return (
-    <div className="space-y-10 animate-fadeIn">
-      <h1 className="sr-only">تعرفه پلن‌های اشتراک محتواچی</h1>
-      <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <span className="rounded-full bg-[#38BDF8]/20 px-3.5 py-1 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30">
-          تعرفه‌های اختصاصی ریحانه و کروران
-        </span>
-        <h2 className="text-3xl font-black text-white">پروفایل من</h2>
-      </div>
-
-      <div className="grid gap-8 lg:grid-cols-3">
-        {/* Bronze Plan */}
-        <div className="rounded-3xl bg-[#334155]/50 border border-slate-700 p-8 flex flex-col justify-between space-y-6 shadow-xl relative">
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white">{userProfile.name}</h3>
-            <p className="text-xs text-slate-300">مناسب برای شروع کار و استارت رشد پیج شخصی.</p>
-            <div className="py-4 border-y border-slate-700/80">
-              <span className="text-3xl font-black text-white">۴۹۰,۰۰۰</span>
-              <span className="text-xs text-slate-400 mr-2">تومان / ماهانه</span>
-            </div>
-            <ul className="space-y-3 text-xs text-slate-300">
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> ۳۰ ایده هوش مصنوعی در ماه</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> ادیتور خودکار ویدیو پایه</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> تقویم محتوایی استاندارد</li>
-            </ul>
-          </div>
-          <button
-            onClick={() => handleSelectPlan('برنزی', '۴۹۰,۰۰۰ تومان / ماهانه')}
-            className="w-full rounded-2xl bg-slate-800 border border-slate-600 py-3.5 text-xs font-bold text-white hover:bg-slate-700 transition-all"
-          >
-            انتخاب پلن برنزی
-          </button>
-        </div>
-
-
-
-
       </div>
     </div>
   );
