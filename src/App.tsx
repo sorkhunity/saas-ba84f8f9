@@ -355,7 +355,19 @@ function DashboardView({ videos = [], stats = {}, onNavigate, showToast }: { vid
 // 2. Ideas & Script Maker View
 // ---------------------------------------------------------------------------
 function IdeasView({ ideas = [], setIdeas, showToast }: { ideas: IdeaItem[]; setIdeas: any; showToast: (m: string) => void }) {
-  const [selectedCategory, setSelectedCategory] = useState<string>('همه');
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [userProfile, setUserProfile] = useState({
+    firstName: 'ریحانه',
+    lastName: 'کریمی',
+    phone: '09123456789',
+    email: 'reyhaneh@example.com',
+    subDays: '۲۸ روز',
+    privacy: 'حساب عمومی و امن'
+  });
+  const [formFirstName, setFormFirstName] = useState(userProfile.firstName);
+  const [formLastName, setFormLastName] = useState(userProfile.lastName);
+  const [formPhone, setFormPhone] = useState(userProfile.phone);
+  const [formEmail, setFormEmail] = useState(userProfile.email);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [customPrompt, setCustomPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
