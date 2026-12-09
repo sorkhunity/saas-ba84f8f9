@@ -94,11 +94,11 @@ export default function App() {
             </div>
 
             <button
-              onClick={() => setActiveTab('editor')}
+              onClick={() => setActiveTab('pricing')}
               className="flex items-center gap-2 rounded-2xl bg-[#38BDF8] px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-[#38BDF8]/20 hover:bg-sky-400 active:scale-95 transition-all"
             >
-              <Plus className="h-4 w-4" />
-              <span>ساخت ویدیوی جدید</span>
+              <UserCheck className="h-4 w-4" />
+              <span>ورود و ثبت‌نام</span>
             </button>
           </div>
         </div>
