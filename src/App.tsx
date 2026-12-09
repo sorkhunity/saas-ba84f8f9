@@ -953,29 +953,7 @@ function PricingView({ subscription, setSubscription, showToast }: { subscriptio
           </button>
         </div>
 
-        {/* Annual Plan */}
-        <div className="rounded-3xl bg-[#334155]/50 border border-slate-700 p-8 flex flex-col justify-between space-y-6 shadow-xl relative">
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white">پلن نقلی (سالانه)</h3>
-            <p className="text-xs text-slate-300">به‌صرفه‌ترین انتخاب با ۴۰ درصد تخفیف ویژه.</p>
-            <div className="py-4 border-y border-slate-700/80">
-              <span className="text-3xl font-black text-white">۴,۰۰۰,۰۰۰</span>
-              <span className="text-xs text-slate-400 mr-2">تومان / سالانه</span>
-            </div>
-            <ul className="space-y-3 text-xs text-slate-300">
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> دسترسی کامل سالانه</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> هوش مصنوعی نامحدود</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> استوری‌ساز دسته‌ای پیشرفته</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> ۴۰٪ تخفیف نسبت به ماهانه</li>
-            </ul>
-          </div>
-          <button
-            onClick={() => handleSelectPlan('نقلی', '۴,۰۰۰,۰۰۰ تومان / سالانه')}
-            className="w-full rounded-2xl bg-slate-800 border border-slate-600 py-3.5 text-xs font-bold text-white hover:bg-slate-700 transition-all"
-          >
-            انتخاب پلن نقلی
-          </button>
-        </div>
+
 
 
       </div>
