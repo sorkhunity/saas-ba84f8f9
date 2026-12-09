@@ -978,33 +978,7 @@ function PricingView({ subscription, setSubscription, showToast }: { subscriptio
           </button>
         </div>
 
-        {/* Golden Plan (Active) */}
-        <div className="rounded-3xl bg-gradient-to-b from-[#334155] to-slate-900 border-2 border-[#38BDF8] p-8 flex flex-col justify-between space-y-6 shadow-2xl relative">
-          <div className="absolute -top-4 right-8 bg-[#38BDF8] text-slate-950 px-4 py-1 rounded-full text-xs font-black shadow-lg">
-            پیشنهاد ویژه ریحانه ⭐
-          </div>
-          <div className="space-y-4">
-            <h3 className="text-xl font-black text-white">اشتراک طلایی + ۱ ماه تست رایگان</h3>
-            <p className="text-xs text-slate-200">کامل‌ترین پکیج رشد و اتوماسیون پیج اینستاگرام.</p>
-            <div className="py-4 border-y border-slate-700">
-              <span className="text-3xl font-black text-[#38BDF8]">۷۹۰,۰۰۰</span>
-              <span className="text-xs text-slate-300 mr-2">تومان / ماهانه</span>
-            </div>
-            <ul className="space-y-3 text-xs text-slate-200">
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> دسترسی نامحدود به هوش مصنوعی اسکریپت‌ساز</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> ادیتور خودکار ویدیو بدون واترمارک</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> استوری‌ساز دسته‌ای با قالب‌های آماده</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> تقویم و زمان‌بندی هوشمند ساعت طلایی</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> پشتیبانی اختصاصی VIP</li>
-            </ul>
-          </div>
-          <button
-            onClick={() => handleSelectPlan('طلایی', '۷۹۰,۰۰۰ تومان / ماهانه')}
-            className="w-full rounded-2xl bg-[#38BDF8] py-4 text-xs font-black text-slate-950 shadow-xl shadow-[#38BDF8]/30 hover:bg-sky-400 transition-all text-center block"
-          >
-            فعال‌سازی ۱ ماه تست رایگان (درگاه ریالی)
-          </button>
-        </div>
+
       </div>
     </div>
   );
