@@ -1,2 +1,8 @@
-# saas-ba84f8f9
-عنوان saas من یک پلتفرم هوشمند هست هم در — built with Sorkh.app
+# عنوان saas من یک پلتفرم هوشمند هست هم در
+
+Built with Sorkh.app Make.
+
+```
+npm install
+npm run dev
+```
