@@ -82,15 +82,18 @@ export default function App() {
 
           {/* Persona badge & quick CTA */}
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2.5 rounded-2xl bg-[#334155] border border-slate-700 px-3.5 py-2">
+            <button
+              onClick={() => setActiveTab('pricing')}
+              className="hidden sm:flex items-center gap-2.5 rounded-2xl bg-[#334155] border border-slate-700 px-3.5 py-2 hover:border-[#38BDF8] transition-all text-right"
+            >
               <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white font-black text-xs shadow">
                 ر
               </div>
-              <div className="text-right">
-                <p className="text-xs font-bold text-white">ریحانه (۲۰ ساله)</p>
+              <div>
+                <p className="text-xs font-bold text-white">پروفایل</p>
                 <p className="text-[10px] text-[#38BDF8]">اشتراک طلایی فعال</p>
               </div>
-            </div>
+            </button>
 
             <button
               onClick={() => setActiveTab('pricing')}
