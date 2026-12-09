@@ -933,7 +933,7 @@ function PricingView({ subscription, setSubscription, showToast }: { subscriptio
         {/* Bronze Plan */}
         <div className="rounded-3xl bg-[#334155]/50 border border-slate-700 p-8 flex flex-col justify-between space-y-6 shadow-xl relative">
           <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white">پلن برنزی</h3>
+            <h3 className="text-xl font-bold text-white">{userProfile.name}</h3>
             <p className="text-xs text-slate-300">مناسب برای شروع کار و استارت رشد پیج شخصی.</p>
             <div className="py-4 border-y border-slate-700/80">
               <span className="text-3xl font-black text-white">۴۹۰,۰۰۰</span>
