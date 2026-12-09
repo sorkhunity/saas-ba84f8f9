@@ -48,7 +48,6 @@ export default function App() {
                   نسخه ۲۰۲۵ هوشمند
                 </span>
               </div>
-              <p className="text-xs text-slate-400">سلام ریحانه! آماده رشد بدون دردسر پیجت هستی؟ 🚀</p>
             </div>
           </div>
 
