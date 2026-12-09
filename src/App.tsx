@@ -91,7 +91,6 @@ export default function App() {
               </div>
               <div>
                 <p className="text-xs font-bold text-white">پروفایل</p>
-                <p className="text-[10px] text-[#38BDF8]">اشتراک طلایی فعال</p>
               </div>
             </button>
 
