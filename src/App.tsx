@@ -987,12 +987,29 @@ function PricingView({ subscription, setSubscription, showToast, userProfile = {
               <li className="flex items-center gap-2"><Check className="h-4 w-4 text-[#38BDF8]" /> تقویم محتوایی استاندارد</li>
             </ul>
           </div>
-          <button
-            onClick={() => handleSelectPlan('برنزی', '۴۹۰,۰۰۰ تومان / ماهانه')}
-            className="w-full rounded-2xl bg-slate-800 border border-slate-600 py-3.5 text-xs font-bold text-white hover:bg-slate-700 transition-all"
-          >
-            انتخاب پلن برنزی
-          </button>
+          <div className="space-y-3">
+            <button
+              onClick={() => handleSelectPlan('برنزی', '۴۹۰,۰۰۰ تومان / ماهانه')}
+              className="w-full rounded-2xl bg-[#38BDF8] py-3.5 text-xs font-bold text-slate-900 hover:bg-[#38BDF8]/90 transition-all shadow-lg"
+            >
+              خرید این اشتراک
+            </button>
+            <div className="rounded-xl bg-slate-900/60 p-3 border border-slate-700">
+              <span className="text-xs font-semibold text-slate-200 block mb-2">اشتراک‌های فعال و خریدها:</span>
+              <div className="space-y-1.5 text-xs text-slate-300">
+                <div className="flex items-center justify-between bg-slate-800/80 px-3 py-2 rounded-lg border border-slate-700">
+                  <span className="font-bold text-white">اشتراک طلایی</span>
+                  <span className="text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded text-[10px]">فعال (تا ۱۴۰۴/۰۲/۱۵)</span>
+                </div>
+                {userProfile.purchasedPlans && userProfile.purchasedPlans.map((plan, idx) => (
+                  <div key={idx} className="flex items-center justify-between bg-slate-800/80 px-3 py-2 rounded-lg border border-slate-700">
+                    <span className="font-bold text-white">{plan.name}</span>
+                    <span className="text-sky-400 bg-sky-950/50 px-2 py-0.5 rounded text-[10px]">{plan.price}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
 
