@@ -946,7 +946,37 @@ function PricingView({ subscription, setSubscription, showToast, userProfile = {
         <div className="rounded-3xl bg-[#334155]/50 border border-slate-700 p-8 flex flex-col justify-between space-y-6 shadow-xl relative">
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-white">{userProfile.name}</h3>
-            <p className="text-xs text-slate-300">مناسب برای شروع کار و استارت رشد پیج شخصی.</p>
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-200 block">افزودن عکس اختصاصی پلن</label>
+              <div className="flex items-center gap-3">
+                <label className="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-xs text-white font-medium flex items-center gap-2 transition-all">
+                  <span>انتخاب عکس</span>
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      opener; // dummy check
+                      reader.onload = (ev) => {
+                        setUserProfile(p => ({ ...p, customPlanImage: ev.target?.result as string }));
+                        showToast?.("عکس پلن با موفقیت آپلود شد! 📸");
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }} />
+                </label>
+                {userProfile.customPlanImage ? (
+                  <span className="text-xs text-emerald-400 font-medium">عکس بارگذاری شد ✓</span>
+                ) : (
+                  <span className="text-xs text-slate-400">بدون عکس</span>
+                )}
+              </div>
+              {userProfile.customPlanImage && (
+                <div className="mt-2 relative rounded-xl overflow-hidden h-24 border border-slate-700">
+                  <img src={userProfile.customPlanImage} alt="پیش‌نمایش عکس پلن" className="w-full h-full object-cover" />
+                  <button onClick={() => setUserProfile(p => ({ ...p, customPlanImage: undefined }))} className="absolute top-1 right-1 bg-red-600/80 text-white rounded-full p-1 text-[10px] hover:bg-red-600">✕</button>
+                </div>
+              )}
+            </div>
             <div className="py-4 border-y border-slate-700/80">
               <span className="text-3xl font-black text-white">۴۹۰,۰۰۰</span>
               <span className="text-xs text-slate-400 mr-2">تومان / ماهانه</span>
