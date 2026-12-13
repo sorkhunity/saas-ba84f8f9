@@ -1,12 +1,12 @@
-export type SubscriptionPlan = 'برنزی' | 'نقلی' | 'طلایی';
+export type SubscriptionPlan = 'bronze' | 'silver' | 'gold';
 
 export interface VideoItem {
   id: string;
   title: string;
   thumbnail: string;
   duration: string;
-  status: 'آماده' | 'در حال ادیت' | 'منتشر شده' | 'پیش‌نویس';
-  platform: 'اینستاگرام' | 'تیک‌تاک' | 'هر دو';
+  status: 'ready' | 'editing' | 'published' | 'draft';
+  platform: 'instagram' | 'tiktok' | 'both';
   views?: number;
   likes?: number;
   date: string;
@@ -16,7 +16,7 @@ export interface VideoItem {
 export interface IdeaItem {
   id: string;
   title: string;
-  category: 'بلاگری' | 'آموزشی' | 'ادمین' | 'ترند';
+  category: 'blogger' | 'educational' | 'admin' | 'trend';
   hook: string;
   script: string;
   caption: string;
@@ -27,16 +27,16 @@ export interface IdeaItem {
 export interface StoryItem {
   id: string;
   title: string;
-  type: 'نظرسنجی' | 'پرسش و پاسخ' | 'پشت صحنه' | 'معرفی محصول';
+  type: 'poll' | 'qa' | 'behind_scenes' | 'product_intro';
   content: string;
-  status: 'طراحی شده' | 'منتشر شده';
+  status: 'designed' | 'published';
   bgTheme: string;
 }
 
 export interface SubscriptionInfo {
   planName: string;
   price: string;
-  status: 'فعال' | 'آزمایشی' | 'منقضی شده';
+  status: 'active' | 'trial' | 'expired';
   expiryDate: string;
   features: string[];
 }

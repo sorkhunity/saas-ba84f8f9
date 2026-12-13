@@ -17,6 +17,15 @@ export default function App() {
   const [ideas, setIdeas] = useState<IdeaItem[]>(initialIdeas);
   const [stories, setStories] = useState<StoryItem[]>(initialStories);
   const [subscription, setSubscription] = useState<SubscriptionInfo>(initialSubscription);
+  const [userProfile, setUserProfile] = useState({
+    name: 'ریحانه',
+    firstName: 'ریحانه',
+    lastName: 'اصغری',
+    phone: '۰۹۱۲۳۴۵۶۷۸۹',
+    email: 'reyhaneh@example.com',
+    age: 20,
+    plan: 'اشتراک طلایی فعال'
+  });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Helper for toasts
@@ -178,6 +187,7 @@ export default function App() {
             subscription={subscription} 
             setSubscription={setSubscription} 
             showToast={showToast} 
+            userProfile={userProfile}
           />
         )}
       </main>
@@ -901,7 +911,7 @@ function CalendarView({ videos = [], showToast }: { videos: VideoItem[]; showToa
 // ---------------------------------------------------------------------------
 // 6. Pricing View
 // ---------------------------------------------------------------------------
-function PricingView({ subscription, setSubscription, showToast }: { subscription: SubscriptionInfo; setSubscription: any; showToast: (m: string) => void }) {
+function PricingView({ subscription, setSubscription, showToast, userProfile = {} }: { subscription: SubscriptionInfo; setSubscription: any; showToast: (m: string) => void; userProfile: any }) {
   const [selectedPlan, setSelectedPlan] = useState<string>('طلایی');
 
   const handleSelectPlan = (planName: string, priceText: string) => {
