@@ -717,6 +717,7 @@ function StoriesView({ stories = [], setStories, showToast }: { stories: StoryIt
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
   const [storyType, setStoryType] = useState<'نظرسنجی' | 'پرسش و پاسخ' | 'پشت صحنه' | 'معرفی محصول'>('نظرسنجی');
+  const [storyImage, setStoryImage] = useState<string>('');
 
   const handleCreateStory = (e: React.FormEvent) => {
     e.preventDefault();
@@ -732,6 +733,7 @@ function StoriesView({ stories = [], setStories, showToast }: { stories: StoryIt
     setStories?.([item, ...stories]);
     setNewTitle('');
     setNewContent('');
+    setStoryImage('');
     showToast?.('استوری دسته‌ای جدید با موفقیت طراحی شد!');
   };
 
