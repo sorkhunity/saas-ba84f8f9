@@ -977,6 +977,38 @@ function PricingView({ subscription, setSubscription, showToast, userProfile = {
                 </div>
               )}
             </div>
+            
+            {/* Privacy Settings Section */}
+            <div className="space-y-3 pt-2 border-t border-slate-700/80">
+              <span className="text-xs font-bold text-[#38BDF8] block">تنظیمات حریم خصوصی</span>
+              <div className="space-y-2 bg-slate-900/40 p-3 rounded-xl border border-slate-700/60">
+                <label className="flex items-center justify-between text-xs text-slate-200 cursor-pointer">
+                  <span>نمایش پروفایل به سایر کاربران</span>
+                  <input
+                    type="checkbox"
+                    checked={userProfile.privacyPublic ?? true}
+                    onChange={(e) => {
+                      setUserProfile(p => ({ ...p, privacyPublic: e.target.checked }));
+                      showToast?.("تنظیمات حریم خصوصی به‌روز شد 🔒");
+                    }}
+                    className="rounded bg-slate-800 border-slate-600 text-[#38BDF8] focus:ring-0"
+                  />
+                </label>
+                <label className="flex items-center justify-between text-xs text-slate-200 cursor-pointer">
+                  <span>دریافت اعلان‌های امنیتی و پیشنهادها</span>
+                  <input
+                    type="checkbox"
+                    checked={userProfile.privacyNotifications ?? true}
+                    onChange={(e) => {
+                      setUserProfile(p => ({ ...p, privacyNotifications: e.target.checked }));
+                      showToast?.("تنظیمات اعلان‌ها به‌روز شد 🔔");
+                    }}
+                    className="rounded bg-slate-800 border-slate-600 text-[#38BDF8] focus:ring-0"
+                  />
+                </label>
+              </div>
+            </div>
+
             <div className="py-4 border-y border-slate-700/80">
               <span className="text-3xl font-black text-white">۴۹۰,۰۰۰</span>
               <span className="text-xs text-slate-400 mr-2">تومان / ماهانه</span>
