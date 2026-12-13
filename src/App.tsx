@@ -911,7 +911,7 @@ function CalendarView({ videos = [], showToast }: { videos: VideoItem[]; showToa
 // ---------------------------------------------------------------------------
 // 6. Pricing View
 // ---------------------------------------------------------------------------
-function PricingView({ subscription, setSubscription, showToast, userProfile = {} }: { subscription: SubscriptionInfo; setSubscription: any; showToast: (m: string) => void; userProfile: any }) {
+function PricingView({ subscription, setSubscription, showToast, userProfile = { name: "ریحانه", phone: "09123456789", email: "reyhaneh@example.com", customPlanImage: "", privacyPublic: true, privacyNotifications: true }, setUserProfile }: { subscription: SubscriptionInfo; setSubscription: any; showToast: (m: string) => void; userProfile: any; setUserProfile: any }) {
   const [selectedPlan, setSelectedPlan] = useState<string>('طلایی');
 
   const handleSelectPlan = (planName: string, priceText: string) => {
