@@ -1,3 +1,4 @@
+import OrganizationServices from "./components/OrganizationServices";
 import React, { useState } from 'react';
 import { 
   Sparkles, Video, Calendar as CalendarIcon, Layers, CreditCard, 
@@ -132,7 +133,8 @@ export default function App() {
             );
           })}
         </div>
-      </header>
+      <OrganizationServices business={"عنوان saas من یک پلتفرم هوشمند هست هم در"} />
+</header>
 
       {/* Main Content Area */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">

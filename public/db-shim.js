@@ -13,6 +13,7 @@
     remove: function (c, i) { write(c, read(c).filter(function (r) { return r.id !== i; })); return Promise.resolve(true); },
     subscribe: function (c, cb) { subs[c] = (subs[c] || []).concat(cb); return function () { subs[c] = subs[c].filter(function (f) { return f !== cb; }); }; },
   };
-  window.auth = { me: function () { return Promise.resolve({ id: "guest", name: "Guest" }); } };
+  var unavailable = function () { return Promise.reject(new Error("حساب و خرید پلن در نسخهٔ مستقل به مسیر امن Sorkh نیاز دارد؛ از لینک منتشرشده استفاده کنید.")); };
+  window.auth = { me: function () { return Promise.resolve({ actorId: "guest", role: "member", user: null }); }, register: unavailable, login: unavailable, logout: function () { return Promise.resolve({ ok: true }); }, listUsers: unavailable, setUserStatus: unavailable, setUserRole: unavailable, purchasePlan: unavailable, listPurchases: unavailable, reviewPurchase: unavailable };
   window.ai = { generate: function () { return Promise.resolve(""); } };
 })();
