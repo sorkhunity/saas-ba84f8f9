@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Building2, ExternalLink, Search, X } from "lucide-react";
-import { ORGANIZATION_CATEGORIES, BUSINESS_MAIN_CATEGORIES, businessMainForDirectory, findBusinessSubcategory, organizationActionSuggestions, type OrganizationCategory } from "../data/organizations";
+import { ORGANIZATION_CATEGORIES, BUSINESS_MAIN_CATEGORIES, businessMainForDirectory, findBusinessSubcategory, organizationActionSuggestions } from "./organizations-data";
 import { OrganizationRequestForm, OrganizationRequestNotifications } from "./OrganizationRequestPanel";
 
 type Props = { business?: string; className?: string };
