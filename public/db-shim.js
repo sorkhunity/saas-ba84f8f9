@@ -14,6 +14,6 @@
     subscribe: function (c, cb) { subs[c] = (subs[c] || []).concat(cb); return function () { subs[c] = subs[c].filter(function (f) { return f !== cb; }); }; },
   };
   var unavailable = function () { return Promise.reject(new Error("حساب و خرید پلن در نسخهٔ مستقل به مسیر امن Sorkh نیاز دارد؛ از لینک منتشرشده استفاده کنید.")); };
-  window.auth = { me: function () { return Promise.resolve({ actorId: "guest", role: "member", user: null }); }, register: unavailable, login: unavailable, logout: function () { return Promise.resolve({ ok: true }); }, listUsers: unavailable, setUserStatus: unavailable, setUserRole: unavailable, purchasePlan: unavailable, listPurchases: unavailable, reviewPurchase: unavailable };
+  window.auth = { me: function () { return Promise.resolve({ actorId: "guest", role: "member", user: null }); }, register: unavailable, login: unavailable, logout: function () { return Promise.resolve({ ok: true }); }, listUsers: unavailable, setUserStatus: unavailable, setUserRole: unavailable, purchasePlan: unavailable, listPurchases: unavailable, reviewPurchase: unavailable, listContent: function () { return Promise.resolve([]); }, saveContent: unavailable, deleteContent: unavailable, uploadMedia: unavailable };
   window.ai = { generate: function () { return Promise.resolve(""); } };
 })();

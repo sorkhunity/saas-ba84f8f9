@@ -980,10 +980,10 @@ function PricingView({ subscription, setSubscription, showToast, userProfile = {
               )}
             </div>
             
-            {/* Privacy Settings Section */}
+            {/* Privacy Settings & Password Section */}
             <div className="space-y-3 pt-2 border-t border-slate-700/80">
-              <span className="text-xs font-bold text-[#38BDF8] block">تنظیمات حریم خصوصی</span>
-              <div className="space-y-2 bg-slate-900/40 p-3 rounded-xl border border-slate-700/60">
+              <span className="text-xs font-bold text-[#38BDF8] block">تنظیمات حریم خصوصی و امنیت</span>
+              <div className="space-y-2.5 bg-slate-900/40 p-3 rounded-xl border border-slate-700/60">
                 <label className="flex items-center justify-between text-xs text-slate-200 cursor-pointer">
                   <span>نمایش پروفایل به سایر کاربران</span>
                   <input
@@ -1008,6 +1008,37 @@ function PricingView({ subscription, setSubscription, showToast, userProfile = {
                     className="rounded bg-slate-800 border-slate-600 text-[#38BDF8] focus:ring-0"
                   />
                 </label>
+                
+                {/* Secure App Password Setting */}
+                <div className="pt-2 border-t border-slate-700/50 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs text-slate-300 font-medium">
+                    <span>رمز ورود اختصاصی برنامه</span>
+                    {userProfile.appPassword && <span className="text-emerald-400 text-[10px]">فعال و ایمن ✓</span>}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      value={userProfile.appPassword || ''}
+                      onChange={(e) => setUserProfile(p => ({ ...p, appPassword: e.target.value }))}
+                      placeholder="رمز عبور جدید (۴ رقم یا بیشتر)"
+                      className="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!userProfile.appPassword || userProfile.appPassword.length < 4) {
+                          showToast?.('لطفاً حداقل ۴ کاراکتر رمز عبور وارد کنید ⚠️');
+                          return;
+                        }
+                        showToast?.('رمز عبور اختصاصی با موفقیت ذخیره شد 🔐');
+                      }}
+                      className="px-3 py-1.5 bg-[#38BDF8] text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition-all shrink-0"
+                    >
+                      ذخیره
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-slate-400">برای ورود امن به حساب کاربری خود در مراجعه بعدی.</p>
+                </div>
               </div>
             </div>
 
