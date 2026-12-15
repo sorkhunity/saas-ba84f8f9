@@ -225,7 +225,7 @@ function DashboardView({ videos = [], stats = {}, onNavigate, showToast }: { vid
           <div className="md:col-span-7 space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8]/20 px-3.5 py-1 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30">
               <Zap className="h-3.5 w-3.5" />
-              <span>دستیار هوشمند فعال برای ریحانه</span>
+              <span>پیجت رو هوشمندانه رشد بده</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
               از ایده تا تولید و انتشار محتوا <br />
