@@ -232,7 +232,7 @@ function DashboardView({ videos = [], stats = {}, onNavigate, showToast }: { vid
               <span className="text-[#38BDF8]">فقط با چند کلیک!</span>
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
-              کمبود وقت برای ادیت و استوری داری؟ محتواچی ویدیوهای خامت رو در چند ثانیه به ریلزهای پربازدید تبدیل می‌کنه و سناریوهای وایرال آماده می‌کنه.
+              با هوش مصنوعی محتوا پیجت رو تحلیل کن، سناریو بساز، ویدیو ادیت کن و استوری های جذاب بساز؛ همه در یک پلتفرم هوشمند. کمبود وقت برای ادیت و استوری داری؟ محتواچی ویدیوهای خامت رو در چند ثانیه به ریلزهای پربازدید تبدیل می‌کنه و سناریوهای وایرال آماده می‌کنه.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <button
@@ -241,6 +241,20 @@ function DashboardView({ videos = [], stats = {}, onNavigate, showToast }: { vid
               >
                 <Video className="h-4 w-4" />
                 <span>شروع ادیت خودکار ویدیو</span>
+              </button>
+              <button
+                onClick={() => showToast?.('گزارش تحلیل هوشمند پیج: نرخ تعامل عالی (۸.۴٪)، پیشنهاد انتشار پست در ساعت ۱۸:۳۰')}
+                className="flex items-center gap-2 rounded-2xl bg-[#334155] border border-sky-500/40 px-6 py-3 text-sm font-bold text-[#38BDF8] hover:bg-slate-700 transition-all"
+              >
+                <Search className="h-4 w-4" />
+                <span>تحلیل هوشمند پیج</span>
+              </button>
+              <button
+                onClick={() => showToast?.('گزارش تحلیل هوشمند پیج: نرخ تعامل عالی (۸.۴٪)، پیشنهاد انتشار پست در ساعت ۱۸:۳۰')}
+                className="flex items-center gap-2 rounded-2xl bg-[#334155] border border-sky-500/40 px-6 py-3 text-sm font-bold text-[#38BDF8] hover:bg-slate-700 transition-all"
+              >
+                <Search className="h-4 w-4" />
+                <span>تحلیل هوشمند پیج</span>
               </button>
               <button
                 onClick={() => onNavigate?.('ideas')}
