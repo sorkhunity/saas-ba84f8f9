@@ -228,8 +228,8 @@ function DashboardView({ videos = [], stats = {}, onNavigate, showToast }: { vid
               <span>دستیار هوشمند فعال برای ریحانه</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-              رشد پیج اینستاگرام و تیک‌تاک، <br />
-              <span className="text-[#38BDF8]">بدون دردسر و تلف کردن وقت!</span>
+              از ایده تا تولید و انتشار محتوا <br />
+              <span className="text-[#38BDF8]">فقط با چند کلیک!</span>
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
               کمبود وقت برای ادیت و استوری داری؟ محتواچی ویدیوهای خامت رو در چند ثانیه به ریلزهای پربازدید تبدیل می‌کنه و سناریوهای وایرال آماده می‌کنه.
